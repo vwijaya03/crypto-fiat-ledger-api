@@ -1,4 +1,4 @@
-use ledger_api::routes;
+use riven_api::routes;
 use tracing_subscriber;
 
 #[tokio::main]
