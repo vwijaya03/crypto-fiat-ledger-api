@@ -1,6 +1,8 @@
 use axum::{routing::get, Router};
 use serde::Serialize;
 
+use crate::state::AppState;
+
 #[derive(Serialize)]
 pub struct HealthResponse {
     status: String,
@@ -9,7 +11,7 @@ pub struct HealthResponse {
     code: i32,
 }
 
-pub fn health_router() -> Router {
+pub fn health_router() -> Router<AppState> {
     Router::new().route("/health", get(health_check))
 }
 
