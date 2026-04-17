@@ -50,5 +50,8 @@ bcrypt = "0.15"
 jsonwebtoken = "9.3.1"
 async-trait = "0.1.89"
 
+# Redis
+redis = { version = "0.25", features = ["tokio-comp"] } 
+
 [dev-dependencies]
 sqlx = { version = "0.8", features = ["postgres", "runtime-tokio"] }

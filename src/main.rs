@@ -4,6 +4,7 @@ use riven_api::{db::repository::user_repository::UserRepository, routes};
 use tracing_subscriber;
 use dotenvy::dotenv;
 use sqlx::postgres::PgPoolOptions;
+use redis::Client;
 
 #[tokio::main]
 async fn main() {
@@ -13,9 +14,11 @@ async fn main() {
     // Initialize tracing for logging
     tracing_subscriber::fmt::init();
 
-    // Get database URL from environment
+    // Get DATABASE_URL, REDIS_URL from environment
     let database_url = std::env::var("DATABASE_URL")
         .expect("DATABASE_URL must be set in .env file");
+    let redis_url = std::env::var("REDIS_URL")
+        .expect("REDIS_URL must be set in .env file");
 
     // Create connection pool
     let pool = PgPoolOptions::new()
@@ -23,6 +26,7 @@ async fn main() {
         .connect(&database_url)
         .await
         .expect("Failed to connect to database");
+    let redis = Client::open(redis_url).expect("Failed to connect to Redis");
 
     let secret_key = std::env::var("SECRET_KEY")
         .expect("SECRET_KEY must be set in .env file");
@@ -36,6 +40,7 @@ async fn main() {
     let app_state = riven_api::state::AppState {
         pool: Arc::new(pool),
         secret_key: Arc::new(secret_key),
+        redis: Arc::new(redis),
     };
     let app = routes::create_routes().with_state(app_state);
 
